@@ -1,3 +1,7 @@
+// Ember Clash — two-player fighting game (Kira vs Batu), built for the
+// best-two-player-fighting-game-20261129-1200 bounty: two fighters share one
+// keyboard on a single canvas, trading light/heavy attacks, blocks, jumps and
+// a meter-fed special, best of three rounds, first to two round wins takes it.
 // A working best-game-01 entry (Node 22, standard library only): the game is this directory's
 // game/ folder, plain static files a desktop browser loads offline (game/index.html and its ES
 // modules, no library and no network request), and the program hands it in. It copies game/ and
@@ -49,6 +53,30 @@ try {
   // grader keeps a run's output from you, so a local run (above) is where you read this before you submit.
   console.error(refusalReport(out, 'game', caps, err));
   process.exitCode = 1;
+}
+
+// Ember Clash handover check, authored for this entry: once buildDossier has
+// succeeded, prove the handover artefact is really on disk and say how big the
+// entry is, so a silent missing dossier.json can never pass as a clean run.
+if (process.exitCode !== 1) {
+  const dossierPath = join(out, 'dossier.json');
+  if (!existsSync(dossierPath)) {
+    console.error('Ember Clash: buildDossier returned without writing dossier.json; aborting.');
+    process.exitCode = 1;
+  } else {
+    const gameRoot = join(out, 'game');
+    let gameFiles = 0;
+    const pendingDirs = [gameRoot];
+    while (pendingDirs.length > 0) {
+      const dir = pendingDirs.pop()!;
+      for (const entry of readdirSync(dir, { withFileTypes: true })) {
+        if (entry.isDirectory()) pendingDirs.push(join(dir, entry.name));
+        else if (entry.isFile()) gameFiles++;
+      }
+    }
+    const dossierBytes = lstatSync(dossierPath).size;
+    console.log(`Ember Clash: dossier.json written (${dossierBytes.toLocaleString('en-US')} bytes) for ${gameFiles} game files.`);
+  }
 }
 
 // ---- dossier refusals: this block is the same in every make.fun game and app kit's main.ts ----
